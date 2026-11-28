@@ -530,6 +530,7 @@ public class MultiplayerManager : MonoBehaviour
     private float LastSpeed = 1f;
 
     public MultiplayerRetryVote retryVote;
+    public MultiplayerCheatMenu cheatMenu;
 
     public void BeginRetryVote()
     {
@@ -551,6 +552,7 @@ public class MultiplayerManager : MonoBehaviour
         client = GetComponent<Client>();
         DontDestroyOnLoad(gameObject);
         if (retryVote == null) retryVote = gameObject.AddComponent<MultiplayerRetryVote>();
+        if (cheatMenu == null) cheatMenu = gameObject.AddComponent<MultiplayerCheatMenu>();
         LastSpeed = Settings.GetFloat("TimeSpeed", 1f);
         Settings.SetFloat("TimeSpeed", 1f);
         SceneManager.activeSceneChanged += OnActiveSceneChanged;

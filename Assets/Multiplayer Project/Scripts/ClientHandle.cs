@@ -340,6 +340,20 @@ namespace Multiplayer
                     }
                     break;
             }
+            if (action.StartsWith("notebooks:"))
+            {
+                int n = 0;
+                try { n = int.Parse(action.Split(':')[1]); } catch { return; }
+                MultiplayerManager.instance.gc.notebooks = n;
+                MultiplayerManager.instance.gc.UpdateNotebookCount();
+            }
+            if (action.StartsWith("anger:"))
+            {
+                float a = 0f;
+                try { a = float.Parse(action.Split(':')[1], System.Globalization.CultureInfo.InvariantCulture); } catch { return; }
+                if (MultiplayerManager.instance.isBaldi)
+                    MultiplayerManager.instance.gc.baldiScrpt.GetAngry(a, false);
+            }
             if (action.StartsWith("teleport:"))
             {
                 string[] strpos = action.Split(':')[1].Split(',');
