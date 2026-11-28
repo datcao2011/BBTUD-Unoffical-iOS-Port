@@ -178,9 +178,7 @@ public class CameraScript : MonoBehaviour
             gameOverFade.SetActive(true);
         }
     }
-
-    private float yawOffset;
-    private float pitchOffset;
+    private float rotationY;
 
     public bool IgnoreCameraInputs;
 
@@ -215,48 +213,26 @@ public class CameraScript : MonoBehaviour
                 {
                     if (!ps.flipped)
                     {
-                        this.yawOffset -= InputManager.TurnX(true) * Settings.GetFloat("TurnSensitivity", 1f);
-                        this.pitchOffset -= InputManager.TurnY(true) * Settings.GetFloat("TurnSensitivity", 1f);
+                        this.rotationY -= InputManager.TurnY(true) * Settings.GetFloat("TurnSensitivity", 1f);
                     }
                     else
                     {
-                        this.yawOffset -= -InputManager.TurnX(true) * Settings.GetFloat("TurnSensitivity", 1f);
-                        this.pitchOffset -= -InputManager.TurnY(true) * Settings.GetFloat("TurnSensitivity", 1f);
+                        this.rotationY -= -InputManager.TurnY(true) * Settings.GetFloat("TurnSensitivity", 1f);
                     }
-                    pitchOffset = Mathf.Clamp(this.pitchOffset, -89.9f, 89.9f);
+                    rotationY = Mathf.Clamp(this.rotationY, -90f, 90f);
                 }
             }
             if (!Is3DMovementOn())
             {
-                yawOffset = 0f;
-                pitchOffset = 0f;
+                rotationY = 0f;
             }
         }
         transform.position = player.transform.position + offset;
         if (!ps.gameOver & !ps.jumpRope)
         {
             transform.position = player.transform.position + offset;
-            Vector3 lookDir = (player.transform.position - transform.position).normalized;
-            if (lookDir == Vector3.zero || lookDir.sqrMagnitude < 0.0001f)
-            {
-                lookDir = player.transform.forward;
-            }
-            if (lookBehind != 0)
-            {
-                lookDir = -lookDir;
-            }
-            lookDir = Quaternion.Euler(0f, yawOffset, 0f) * lookDir;
-            lookDir.y = 0f;
-            if (lookDir.sqrMagnitude < 0.0001f)
-                lookDir = player.transform.forward;
-            lookDir.y = 0f;
-            if (lookDir.sqrMagnitude < 0.0001f)
-                lookDir = Vector3.forward;
-            lookDir = Quaternion.Euler(pitchOffset, 0f, 0f) * lookDir;
-            if (lookDir.sqrMagnitude < 0.0001f)
-                lookDir = player.transform.forward;
-            lookDir.Normalize();
-            transform.rotation = Quaternion.LookRotation(lookDir, Vector3.up);
+            transform.rotation = player.transform.rotation * Quaternion.Euler(0f, (float)lookBehind, playerPos.rotation.z);
+            transform.eulerAngles = new Vector3(rotationY, transform.eulerAngles.y, 0f);
         }
         else if (ps.gameOver && gameOverCharacterTarget != null)
         {
@@ -272,27 +248,8 @@ public class CameraScript : MonoBehaviour
         else if (ps.jumpRope)
         {
             transform.position = player.transform.position + offset + jumpHeightV3;
-            Vector3 lookDir = (player.transform.position - transform.position).normalized;
-            if (lookDir == Vector3.zero || lookDir.sqrMagnitude < 0.0001f)
-            {
-                lookDir = player.transform.forward;
-            }
-            if (lookBehind != 0)
-            {
-                lookDir = -lookDir;
-            }
-            lookDir = Quaternion.Euler(0f, yawOffset, 0f) * lookDir;
-            lookDir.y = 0f;
-            if (lookDir.sqrMagnitude < 0.0001f)
-                lookDir = player.transform.forward;
-            lookDir.y = 0f;
-            if (lookDir.sqrMagnitude < 0.0001f)
-                lookDir = Vector3.forward;
-            lookDir = Quaternion.Euler(pitchOffset, 0f, 0f) * lookDir;
-            if (lookDir.sqrMagnitude < 0.0001f)
-                lookDir = player.transform.forward;
-            lookDir.Normalize();
-            transform.rotation = Quaternion.LookRotation(lookDir, Vector3.up);
+            transform.rotation = player.transform.rotation * Quaternion.Euler(0f, (float)lookBehind, playerPos.rotation.z);
+            transform.eulerAngles = new Vector3(rotationY, transform.eulerAngles.y, 0f);
         }
     }
 
