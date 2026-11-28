@@ -529,12 +529,28 @@ public class MultiplayerManager : MonoBehaviour
 
     private float LastSpeed = 1f;
 
+    public MultiplayerRetryVote retryVote;
+
+    public void BeginRetryVote()
+    {
+        if (retryVote != null) retryVote.Begin();
+    }
+
+    // Reset state so Activate() re-runs when the scene reloads for a retry.
+    public void PrepareRetry()
+    {
+        Client.NoCapturedPlayersLeft = false;
+        platform = null;
+        if (retryVote != null) retryVote.ResetVote();
+    }
+
     private void Awake()
     {
         isActive = true;
         instance = this;
         client = GetComponent<Client>();
         DontDestroyOnLoad(gameObject);
+        if (retryVote == null) retryVote = gameObject.AddComponent<MultiplayerRetryVote>();
         LastSpeed = Settings.GetFloat("TimeSpeed", 1f);
         Settings.SetFloat("TimeSpeed", 1f);
         SceneManager.activeSceneChanged += OnActiveSceneChanged;

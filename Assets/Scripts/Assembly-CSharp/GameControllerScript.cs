@@ -965,18 +965,26 @@ public class GameControllerScript : MonoBehaviour
                 }
                 else if (!HASManager)
                 {
-                    if (FakeBan)
+                    if (MultiplayerManager.isActive)
                     {
-                        GameSystem.AbortApplication("You are banned from playing Baldi's Basics The Ultra Decompile.\nReason: Cheating, like every time\nIf you like to appeal, please visit JUSTCLICKRESTART.BALD", "BANNED_FROM_BBTUD_BTW_ITSAJOKE");
-                        return;
-                    }
-                    if (!player.dead)
-                    {
-                        SceneManager.LoadScene("GameOver");
+                        // All players captured: show the retry/exit vote instead of the game-over scene.
+                        if (MultiplayerManager.instance != null) MultiplayerManager.instance.BeginRetryVote();
                     }
                     else
                     {
-                        SceneManager.LoadScene("GameOver1");
+                        if (FakeBan)
+                        {
+                            GameSystem.AbortApplication("You are banned from playing Baldi's Basics The Ultra Decompile.\nReason: Cheating, like every time\nIf you like to appeal, please visit JUSTCLICKRESTART.BALD", "BANNED_FROM_BBTUD_BTW_ITSAJOKE");
+                            return;
+                        }
+                        if (!player.dead)
+                        {
+                            SceneManager.LoadScene("GameOver");
+                        }
+                        else
+                        {
+                            SceneManager.LoadScene("GameOver1");
+                        }
                     }
                 }
                 else

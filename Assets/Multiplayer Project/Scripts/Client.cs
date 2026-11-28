@@ -1542,6 +1542,18 @@ namespace Multiplayer
             }
         }
 
+        public void SendRetryVote(bool retry)
+        {
+            photonView.RPC("RetryVoteRPC", RpcTarget.AllViaServer, retry, PhotonNetwork.LocalPlayer.ActorNumber);
+        }
+
+        [PunRPC]
+        void RetryVoteRPC(bool retry, int actor)
+        {
+            if (MultiplayerManager.instance != null && MultiplayerManager.instance.retryVote != null)
+                MultiplayerManager.instance.retryVote.ReceiveVote(actor, retry);
+        }
+
         public void Escape()
         {
             //Debug.Log("[Multiplayer] GAME OVER! PLAYER GOT CAPTURED.");
