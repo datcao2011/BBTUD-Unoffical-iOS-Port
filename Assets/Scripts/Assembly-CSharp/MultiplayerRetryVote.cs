@@ -4,6 +4,7 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using Photon.Pun;
 using Photon.Realtime;
+using Multiplayer;
 
 // Shows a "Wanna retry?" menu when every player has been captured.
 // Each player votes Retry or Exit; the majority wins (Retry wins ties).
