@@ -34,6 +34,10 @@ namespace Multiplayer
 
         public MultiplayerManager.GameSettings Settings = new MultiplayerManager.GameSettings();
 
+        // Shared so the scene choice survives regardless of which LobbyPlayerListing instance StartGame reads.
+        public static string SelectedScene = "School";
+        public static TMP_Dropdown MapDropdownRef;
+
         // Start is called before the first frame update
         private void Start()
         {
@@ -97,6 +101,7 @@ namespace Multiplayer
             TMP_Text rowLabel = rowClone.transform.GetChild(0).GetComponent<TMP_Text>();
             if (rowLabel != null) rowLabel.text = "Map";
             TMP_Dropdown MapDropdown = rowClone.GetComponentInChildren<TMP_Dropdown>();
+            MapDropdownRef = MapDropdown;
             MapDropdown.onValueChanged.RemoveAllListeners();
             MapDropdown.ClearOptions();
             MapDropdown.AddOptions(new List<string> { "School", "Grand Opening" });
@@ -105,6 +110,7 @@ namespace Multiplayer
             MapDropdown.onValueChanged.AddListener((Index) =>
             {
                 Settings.Scene = Index == 0 ? "School" : "School_2";
+                SelectedScene = Settings.Scene;
             });
             float lowestBottom = 0f;
             foreach (RectTransform sib in content)

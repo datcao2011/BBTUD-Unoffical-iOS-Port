@@ -230,10 +230,10 @@ public class CameraScript : MonoBehaviour
                 pitchOffset = 0f;
             }
         }
-        transform.position = player.transform.TransformPoint(offset);
+        transform.position = player.transform.position + offset;
         if (!ps.gameOver & !ps.jumpRope)
         {
-            transform.position = player.transform.TransformPoint(offset);
+            transform.position = player.transform.position + offset;
             Vector3 lookDir = (player.transform.position - transform.position).normalized;
             if (lookDir == Vector3.zero || lookDir.sqrMagnitude < 0.0001f)
             {
@@ -269,7 +269,7 @@ public class CameraScript : MonoBehaviour
         }
         else if (ps.jumpRope)
         {
-            transform.position = player.transform.TransformPoint(offset) + jumpHeightV3;
+            transform.position = player.transform.position + offset + jumpHeightV3;
             Vector3 lookDir = (player.transform.position - transform.position).normalized;
             if (lookDir == Vector3.zero || lookDir.sqrMagnitude < 0.0001f)
             {

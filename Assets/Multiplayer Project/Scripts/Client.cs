@@ -114,6 +114,9 @@ namespace Multiplayer
             if (PhotonNetwork.IsMasterClient)
             {
                 MultiplayerManager.GameSettings Settings = PhotonNetwork.CurrentRoom.IsVisible ? new MultiplayerManager.GameSettings() : FindObjectOfType<LobbyPlayerListing>().Settings;
+                Settings.Scene = LobbyPlayerListing.SelectedScene;
+                if (LobbyPlayerListing.MapDropdownRef != null)
+                    Settings.Scene = LobbyPlayerListing.MapDropdownRef.value == 0 ? "School" : "School_2";
                 string JSONProperties = "";
                 if (PhotonNetwork.CurrentRoom.IsVisible && Lobby.Name == "Cooperative")
                 {
