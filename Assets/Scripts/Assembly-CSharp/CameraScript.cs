@@ -149,7 +149,9 @@ public class CameraScript : MonoBehaviour
 
         if (Settings.GetBool("LookBehindToggle", true))
         {
-            if (input.GetButtonDown("LookBack")) ToggleLookBehind();
+            bool lookBackNow = input.GetButton("LookBack");
+            if (lookBackNow && !prevLookBack) ToggleLookBehind();
+            prevLookBack = lookBackNow;
         }
         else
         {
@@ -355,4 +357,5 @@ public class CameraScript : MonoBehaviour
     }
 
     public bool lookBehindButton;
+    private bool prevLookBack;
 }

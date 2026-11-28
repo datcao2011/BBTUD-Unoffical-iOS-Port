@@ -155,18 +155,9 @@ public class SettingsManager : MonoBehaviour
         TMPro.TMP_Text lbLabel = lbClone.GetComponentInChildren<TMPro.TMP_Text>();
         if (lbLabel != null) lbLabel.text = "Look Behind (Toggle)";
         RectTransform lbRT = lbClone.GetComponent<RectTransform>();
-        RectTransform lbParent = threeDToggle.transform.parent.GetComponent<RectTransform>();
-        float lbLowest = threeDToggle.GetComponent<RectTransform>().anchoredPosition.y - 45f;
-        if (lbParent != null)
-        {
-            foreach (RectTransform sib in lbParent)
-            {
-                if (sib == lbRT) continue;
-                float bottom = sib.anchoredPosition.y - sib.rect.height * sib.pivot.y;
-                if (bottom < lbLowest) lbLowest = bottom;
-            }
-        }
-        lbRT.anchoredPosition = new Vector2(lbRT.anchoredPosition.x, lbLowest - 6f - lbRT.rect.height * lbRT.pivot.y);
+        // Place right below "3D Movement" (above the Back button), not at the very bottom.
+        lbRT.anchoredPosition = threeDToggle.GetComponent<RectTransform>().anchoredPosition + new Vector2(0f, -40f);
+        lbRT.SetSiblingIndex(threeDToggle.transform.GetSiblingIndex() + 1);
     }
 
     private void Update()
