@@ -24,7 +24,7 @@ public class MultiplayerRetryVote : MonoBehaviour
         active = true;
         decided = false;
         votes.Clear();
-        timeout = 20f;
+        timeout = 10f;
         localActor = PhotonNetwork.LocalPlayer != null ? PhotonNetwork.LocalPlayer.ActorNumber : -1;
         BuildUI();
         panel.SetActive(true);

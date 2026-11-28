@@ -89,7 +89,7 @@ namespace Multiplayer
             //                 return;
             //             }
             // #endif
-            _ReadyTimer = 10f;
+            _ReadyTimer = 3f;
             _OtherPlayerReady = false;
             Started = true;
             NoCapturedPlayersLeft = false;
