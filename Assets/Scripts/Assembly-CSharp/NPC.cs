@@ -211,7 +211,7 @@ public class NPC : MonoBehaviour
             bool IsNamedBaldi = gameObject.name == "Baldi";
             if ((MultiplayerManager.instance.isMainPlayer && !IsNamedBaldi) || ((MultiplayerManager.instance.isBaldi || (MultiplayerManager.instance.isAIBaldi && MultiplayerManager.instance.isMainPlayer)) && IsNamedBaldi))
             {
-                if (lPos != transform.position || lRot != transform.rotation)
+                if ((lPos - transform.position).sqrMagnitude > 0.0004f || (lRot.eulerAngles - transform.rotation.eulerAngles).sqrMagnitude > 0.25f)
                 {
                     ClientSend.NPCMovement(gameObject.name, transform.position, transform.rotation.eulerAngles);
                     lPos = transform.position;

@@ -492,7 +492,7 @@ public class PlayerScript : MonoBehaviour
                 {
                     Position.y += cameraScript.jumpHeight;
                 }
-                if (lastPosition != Position || lastRotation != transform.rotation)
+                if ((lastPosition - Position).sqrMagnitude > 0.0004f || (lastRotation.eulerAngles - transform.rotation.eulerAngles).sqrMagnitude > 0.25f)
                 {
                     ClientSend.PlayerMovement(Position, transform.rotation.eulerAngles);
                     lastPosition = Position;
