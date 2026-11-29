@@ -4,6 +4,7 @@ using UnityEngine.SceneManagement;
 using TMPro;
 using System.Collections;
 using System.Collections.Generic;
+using Multiplayer;
 
 public class CheatScript : MonoBehaviour
 {
@@ -71,6 +72,10 @@ public class CheatScript : MonoBehaviour
         cheated = true;
         GameControllerScript gc = FindObjectOfType<GameControllerScript>();
         gc.GetItem(slot, itemId);
+        if (MultiplayerManager.isActive)
+        {
+            MultiplayerManager.instance.client.SendCheat("item:" + itemId);
+        }
     }
 
     public void AllowFutureClonesIntreaction(bool value)
@@ -95,10 +100,6 @@ public class CheatScript : MonoBehaviour
     {
         if (objectClones != null && objectClones.isActiveAndEnabled) objectClones.text = "Clones: " + clonedObjects;
         if (scene != InputManager.IsSchoolScene()) return;
-        if (MultiplayerManager.isActive)
-        {
-            transform.GetChild(0).gameObject.SetActive(false);
-        }
         if (scene == InputManager.IsSchoolScene() && startButton.isActiveAndEnabled)
         {
             rulerBreakageButton.interactable = FindObjectOfType<BaldiScript>();
@@ -125,15 +126,6 @@ public class CheatScript : MonoBehaviour
             else
             {
                 chooseButton.interactable = false;
-            }
-        }
-
-        if (MultiplayerManager.isActive)
-        {
-            if (MultiplayerManager.instance.gc.cheatConsoleActive)
-            {
-                MultiplayerManager.instance.gc.cheatConsoleActive = false;
-                DestroyImmediate(this);
             }
         }
     }
@@ -168,20 +160,30 @@ public class CheatScript : MonoBehaviour
             else
                 currentTextEdit.text = "Disable " + game1Object.name;
         }
+        if (MultiplayerManager.isActive)
+        {
+            MultiplayerManager.instance.client.SendCheat("characterstate:" + index);
+        }
     }
 
     public void StartEvent()
     {
-        if (MultiplayerManager.isActive) return;
         cheated = true;
         schoolEventSystem.eventTimer = 0f;
+        if (MultiplayerManager.isActive)
+        {
+            MultiplayerManager.instance.client.SendCheat("startevent");
+        }
     }
 
     public void EndEvent()
     {
-        if (MultiplayerManager.isActive) return;
         cheated = true;
         schoolEventSystem.StopEventNOW();
+        if (MultiplayerManager.isActive)
+        {
+            MultiplayerManager.instance.client.SendCheat("endevent");
+        }
     }
 
     public void Cd()
@@ -191,9 +193,12 @@ public class CheatScript : MonoBehaviour
 
     public void ChooseEvent(int index)
     {
-        if (MultiplayerManager.isActive) return;
         cheated = true;
         FindObjectOfType<RandomEvent>().ChooseEvent(index);
+        if (MultiplayerManager.isActive)
+        {
+            MultiplayerManager.instance.client.SendCheat("chooseevent:" + index);
+        }
     }
 
     public void SetCharacterState(int index, bool active)
@@ -226,20 +231,25 @@ public class CheatScript : MonoBehaviour
 
     public void SetUnlimitedStamina(bool value)
     {
-        if (MultiplayerManager.isActive) return;
         cheated = true;
         playerCollider.GetComponent<PlayerScript>().useStamina = !value;
+        if (MultiplayerManager.isActive)
+        {
+            MultiplayerManager.instance.client.SendCheat("unlimitedstamina:" + value);
+        }
     }
     public void SetUnlimitedItems(bool value)
     {
-        if (MultiplayerManager.isActive) return;
         cheated = true;
         FindObjectOfType<GameControllerScript>().infiniteItems = value;
+        if (MultiplayerManager.isActive)
+        {
+            MultiplayerManager.instance.client.SendCheat("unlimiteditems:" + value);
+        }
     }
 
     public void SetSpeed(string value)
     {
-        if (MultiplayerManager.isActive) return;
         cheated = true;
         if (value == string.Empty)
             value = "1";
@@ -249,6 +259,10 @@ public class CheatScript : MonoBehaviour
         if (FOV.isOn)
         {
             Camera.main.fieldOfView = speed + 50f;
+        }
+        if (MultiplayerManager.isActive)
+        {
+            MultiplayerManager.instance.client.SendCheat("speed:" + speed);
         }
     }
 
@@ -262,7 +276,6 @@ public class CheatScript : MonoBehaviour
 
     public void CloneCharacter(int index)
     {
-        if (MultiplayerManager.isActive) return;
         cheated = true;
         if (clonedObjects >= 499)
         {
@@ -276,6 +289,10 @@ public class CheatScript : MonoBehaviour
         clonedObject.SetActive(true);
         ObjectCloned[clonedObjects] = clonedObject;
         clonedObjects++;
+        if (MultiplayerManager.isActive)
+        {
+            MultiplayerManager.instance.client.SendCheat("clonecharacter:" + index);
+        }
     }
 
     public IEnumerator DeleteAllClones()
@@ -339,6 +356,10 @@ public class CheatScript : MonoBehaviour
             else
                 playerCollider.transform.position = new Vector3(DownPosition.x, 4f, DownPosition.z);
         }
+        if (MultiplayerManager.isActive)
+        {
+            MultiplayerManager.instance.client.SendCheat(up ? "navigateup" : "navigatedown");
+        }
     }
 
 
@@ -361,5 +382,20 @@ public class CheatScript : MonoBehaviour
     {
         speedField.SetTextWithoutNotify(playerCollider.GetComponent<PlayerScript>().walkSpeed.ToString());
         CheckForUpdateOfSlot();
+    }
+
+    public void ApplyCheatFromNetwork(string action)
+    {
+        if (action.StartsWith("item:")) { SetItem(int.Parse(action.Split(':')[1])); return; }
+        if (action.StartsWith("unlimitedstamina:")) { SetUnlimitedStamina(bool.Parse(action.Split(':')[1])); return; }
+        if (action.StartsWith("unlimiteditems:")) { SetUnlimitedItems(bool.Parse(action.Split(':')[1])); return; }
+        if (action.StartsWith("speed:")) { SetSpeed(action.Split(':')[1]); return; }
+        if (action == "navigateup") { NavigateUpOrDown(true); return; }
+        if (action == "navigatedown") { NavigateUpOrDown(false); return; }
+        if (action.StartsWith("clonecharacter:")) { CloneCharacter(int.Parse(action.Split(':')[1])); return; }
+        if (action.StartsWith("characterstate:")) { SetCharacterState(int.Parse(action.Split(':')[1])); return; }
+        if (action == "startevent") { StartEvent(); return; }
+        if (action == "endevent") { EndEvent(); return; }
+        if (action.StartsWith("chooseevent:")) { ChooseEvent(int.Parse(action.Split(':')[1])); return; }
     }
 }

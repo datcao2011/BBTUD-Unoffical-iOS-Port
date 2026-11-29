@@ -1550,6 +1550,18 @@ namespace Multiplayer
                 MultiplayerManager.instance.retryVote.ReceiveVote(actor, retry);
         }
 
+        public void SendCheat(string action)
+        {
+            photonView.RPC("CheatRPC", RpcTarget.AllViaServer, action);
+        }
+
+        [PunRPC]
+        void CheatRPC(string action)
+        {
+            CheatScript cs = FindObjectOfType<CheatScript>();
+            if (cs != null) cs.ApplyCheatFromNetwork(action);
+        }
+
         public void Escape()
         {
             //Debug.Log("[Multiplayer] GAME OVER! PLAYER GOT CAPTURED.");

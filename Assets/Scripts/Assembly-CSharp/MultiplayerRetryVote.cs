@@ -28,6 +28,12 @@ public class MultiplayerRetryVote : MonoBehaviour
         votes.Clear();
         timeout = 10f;
         localActor = PhotonNetwork.LocalPlayer != null ? PhotonNetwork.LocalPlayer.ActorNumber : -1;
+        // Pause all entities while voting.
+        if (MultiplayerManager.instance != null)
+        {
+            MultiplayerManager.instance.PauseMovement = true;
+            Time.timeScale = 0f;
+        }
         BuildUI();
         panel.SetActive(true);
         UpdateStatus();
@@ -183,9 +189,13 @@ public class MultiplayerRetryVote : MonoBehaviour
     {
         if (!active || decided) return;
         if (localActor == -1 && PhotonNetwork.LocalPlayer != null) localActor = PhotonNetwork.LocalPlayer.ActorNumber;
-        if (!PhotonNetwork.IsMasterClient) return;
         timeout -= Time.unscaledDeltaTime;
-        if (timeout <= 0f || AllVoted()) Decide();
+        if (timeout < 0f) timeout = 0f;
+        UpdateStatus();
+        if (PhotonNetwork.IsMasterClient)
+        {
+            if (timeout <= 0f || AllVoted()) Decide();
+        }
     }
 
     private void Decide()
@@ -202,17 +212,18 @@ public class MultiplayerRetryVote : MonoBehaviour
 
     private void RetryGame()
     {
-        PhotonNetwork.AutomaticallySyncScene = true;
         Client.NoCapturedPlayersLeft = false;
         if (MultiplayerManager.instance != null) MultiplayerManager.instance.PrepareRetry();
         if (MultiplayerManager.instance != null && MultiplayerManager.instance.client != null)
-            MultiplayerManager.instance.client.PUN_Init("PUN_Action", RpcTarget.AllViaServer, "retrygame", PhotonNetwork.LocalPlayer.UserId, PhotonNetwork.LocalPlayer.NickName);
-        PhotonNetwork.LoadLevel(MultiplayerManager.instance.CurrentSettings.Scene);
+            MultiplayerManager.instance.client.SendRetryGame(MultiplayerManager.instance.CurrentSettings.Scene);
     }
 
     private void ExitGame()
     {
         ResetVote();
+        // Restore time scale before leaving.
+        Time.timeScale = Settings.GetFloat("TimeSpeed");
+        if (MultiplayerManager.instance != null) MultiplayerManager.instance.PauseMovement = false;
         SceneManager.LoadScene("MainMenu");
     }
 }
