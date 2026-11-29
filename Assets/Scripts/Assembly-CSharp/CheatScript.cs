@@ -290,7 +290,8 @@ public class CheatScript : MonoBehaviour
         }
         GameObject game1Object = characters[index];
         GameObject clonedObject = Object.Instantiate(game1Object);
-        clonedObject.name = ClonesInteract ? game1Object.name : (game1Object.name + "(C." + clonedObjects + ")");
+        // Keep the original name so the clone stays fully interactable like the source NPC.
+        clonedObject.name = game1Object.name;
         clonedObject.SetActive(true);
         ObjectCloned[clonedObjects] = clonedObject;
         clonedObjects++;

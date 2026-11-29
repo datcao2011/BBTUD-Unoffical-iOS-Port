@@ -874,7 +874,7 @@ public class PlayerScript : MonoBehaviour
         if (other.transform.name == "Gotta Sweep" && other.GetComponent<NPC>() && !gc.debugMode)
         {
             if (!other.GetComponent<NPC>().IsFlatten && !other.GetComponent<NPC>().OnPartyHavingFun) sweeping = true;
-            if (gc.cheatingConsole.ClonesInteract && other.GetComponent<SweepScript>())
+            if (other.GetComponent<SweepScript>())
             {
                 gottaSweep = other.GetComponent<SweepScript>();
             }
@@ -882,7 +882,7 @@ public class PlayerScript : MonoBehaviour
         }
         else if (other.transform.name == "1st Prize" && !gc.debugMode)
         {
-            if (gc.cheatingConsole.ClonesInteract && other.GetComponent<FirstPrizeScript>())
+            if (other.GetComponent<FirstPrizeScript>())
             {
                 firstPrize = other.GetComponent<FirstPrizeScript>();
                 firstPrizeTransform = other.transform;
