@@ -142,34 +142,6 @@ public class SettingsManager : MonoBehaviour
             Settings.SetBool("3d movement", value);
         });
 
-        // Look-behind mode (Toggle vs Hold) - runtime-cloned so no scene edit is required
-        GameObject lbClone = Instantiate(threeDToggle.gameObject, threeDToggle.transform.parent);
-        lbClone.name = "LookBehindToggle";
-        Toggle lbToggle = lbClone.GetComponent<Toggle>();
-        lbToggle.onValueChanged.RemoveAllListeners();
-        lbToggle.isOn = Settings.GetBool("LookBehindToggle", true);
-        lbToggle.onValueChanged.AddListener((value) =>
-        {
-            Settings.SetBool("LookBehindToggle", value);
-        });
-        TMPro.TMP_Text lbLabel = lbClone.GetComponentInChildren<TMPro.TMP_Text>();
-        if (lbLabel != null) lbLabel.text = "Look Behind (Toggle)";
-        RectTransform lbRT = lbClone.GetComponent<RectTransform>();
-        // Insert at the TOP of the settings content and push existing rows down,
-        // so the row is always visible (never hidden behind the Back button).
-        Transform lbContent = threeDToggle.transform.parent;
-        RectTransform lbContentRT = lbContent.GetComponent<RectTransform>();
-        float lbRowH = lbRT.rect.height + 8f;
-        float lbTopY = lbContentRT.childCount > 0 ? lbContentRT.GetChild(0).GetComponent<RectTransform>().anchoredPosition.y : 0f;
-        for (int i = 0; i < lbContentRT.childCount; i++)
-        {
-            RectTransform child = lbContentRT.GetChild(i) as RectTransform;
-            if (child == null || child == lbRT) continue;
-            child.anchoredPosition += new Vector2(0f, -lbRowH);
-        }
-        lbRT.anchoredPosition = new Vector2(lbRT.anchoredPosition.x, lbTopY);
-        lbRT.SetSiblingIndex(0);
-        lbContentRT.sizeDelta += new Vector2(0f, lbRowH);
     }
 
     private void Update()
