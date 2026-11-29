@@ -382,7 +382,7 @@ public class NullScript : NPC
                 }
                 if (CurrentDevice.currentPlatform == PFPlatform.Windows && GamePadController.isAnyGamepadConnected) CurrentDevice.VibrateController(motorLevel, motorLevel, 0.2f * Time.timeScale);
 #if UNITY_IOS || UNITY_ANDROID
-                Handheld.Vibrate();
+                TapticEngine.Impact(1);
 #endif
             }
         }

@@ -1196,11 +1196,11 @@ public class GameControllerScript : MonoBehaviour
 
     private IEnumerator gameOverMobileVibration()
     {
-        Platforms.HandheldDevice.Vibration.OldVibration();
+        TapticEngine.ImpactNow(2);
         yield return new WaitForSecondsRealtime(0.5f);
-        Platforms.HandheldDevice.Vibration.OldVibration();
+        TapticEngine.ImpactNow(2);
         yield return new WaitForSecondsRealtime(0.5f);
-        Platforms.HandheldDevice.Vibration.OldVibration();
+        TapticEngine.ImpactNow(2);
         yield break;
     }
 
