@@ -216,8 +216,16 @@ public class MultiplayerRetryVote : MonoBehaviour
         if (MultiplayerManager.instance != null && MultiplayerManager.instance.client != null)
             MultiplayerManager.instance.client.Started = false;
         if (MultiplayerManager.instance != null) MultiplayerManager.instance.PrepareRetry();
+        string scene = (MultiplayerManager.instance != null && MultiplayerManager.instance.CurrentSettings != null)
+            ? MultiplayerManager.instance.CurrentSettings.Scene : null;
         if (MultiplayerManager.instance != null && MultiplayerManager.instance.client != null)
-            MultiplayerManager.instance.client.SendRetryGame(MultiplayerManager.instance.CurrentSettings.Scene);
+            MultiplayerManager.instance.client.SendRetryGame(scene);
+        // Only the master drives the scene load; Photon auto-syncs clients.
+        if (PhotonNetwork.IsMasterClient && !string.IsNullOrEmpty(scene))
+        {
+            PhotonNetwork.AutomaticallySyncScene = true;
+            PhotonNetwork.LoadLevel(scene);
+        }
     }
 
     private void ExitGame()

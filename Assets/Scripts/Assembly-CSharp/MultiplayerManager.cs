@@ -62,6 +62,13 @@ public class MultiplayerManager : MonoBehaviour
 
     public void Activate()
     {
+        if (platform != null && gc != null) return;
+        if (platform != null && gc == null)
+        {
+            // Scene reloaded without PrepareRetry (e.g. auto-sync): treat as retry.
+            isRetrying = true;
+            platform = null;
+        }
         if (platform != null) return;
         platform = Platforms.PlatTools.GetPlatformPlayer();
         gc = FindObjectOfType<GameControllerScript>();

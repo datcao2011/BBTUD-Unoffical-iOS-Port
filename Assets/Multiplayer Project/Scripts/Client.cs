@@ -1570,7 +1570,6 @@ namespace Multiplayer
         [PunRPC]
         void RetryGameRPC(string scene)
         {
-            PhotonNetwork.AutomaticallySyncScene = true;
             if (MultiplayerManager.instance != null)
             {
                 if (MultiplayerManager.instance.client != null)
@@ -1578,7 +1577,7 @@ namespace Multiplayer
                 MultiplayerManager.instance.PrepareRetry();
             }
             Client.NoCapturedPlayersLeft = false;
-            PhotonNetwork.LoadLevel(scene);
+            // Master drives the scene load; clients prepare here and let Photon auto-sync.
         }
 
         public void Escape()
