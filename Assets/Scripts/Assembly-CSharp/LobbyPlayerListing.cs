@@ -92,17 +92,15 @@ namespace Multiplayer
             });
 
             // Map selector: clone the whole "In-Progress" row (label + dropdown) and place it
-            // at the TOP of the settings content, pushing existing rows down. Parent is the
-            // Settings content so it stays inside the panel (never free-floating in the lobby).
-            Transform content = SettingsPanel.transform.Find("Content");
-            float lbTopY = content.GetChild(0).GetComponent<RectTransform>().anchoredPosition.y;
-            float lbRowH = InProgressDropdown.GetComponent<RectTransform>().rect.height + 8f;
-            GameObject rowClone = Instantiate(InProgressDropdown.gameObject, content);
+            // below the last row so it is spaced like the other settings rows.
+            Transform row = InProgressDropdown.transform.parent;
+            Transform content = row.parent;
+            GameObject rowClone = Instantiate(row.gameObject, content);
             rowClone.name = "Map Row";
             RectTransform rowRT = rowClone.GetComponent<RectTransform>();
-            TMP_Text rowLabel = rowClone.GetComponentInChildren<TMP_Text>();
+            TMP_Text rowLabel = rowClone.transform.GetChild(0).GetComponent<TMP_Text>();
             if (rowLabel != null) rowLabel.text = "Map";
-            TMP_Dropdown MapDropdown = rowClone.GetComponent<TMP_Dropdown>();
+            TMP_Dropdown MapDropdown = rowClone.GetComponentInChildren<TMP_Dropdown>();
             MapDropdownRef = MapDropdown;
             MapDropdown.onValueChanged.RemoveAllListeners();
             MapDropdown.ClearOptions();
@@ -114,16 +112,17 @@ namespace Multiplayer
                 Settings.Scene = Index == 0 ? "School" : "School_2";
                 SelectedScene = Settings.Scene;
             });
-            for (int i = 0; i < content.childCount; i++)
+            float lowestBottom = 0f;
+            foreach (RectTransform sib in content)
             {
-                RectTransform child = content.GetChild(i) as RectTransform;
-                if (child == null || child == rowRT) continue;
-                child.anchoredPosition += new Vector2(0f, -lbRowH);
+                if (sib == rowRT) continue;
+                float bottom = sib.anchoredPosition.y - sib.rect.height * sib.pivot.y;
+                if (bottom < lowestBottom) lowestBottom = bottom;
             }
-            rowRT.anchoredPosition = new Vector2(rowRT.anchoredPosition.x, lbTopY);
-            rowRT.SetSiblingIndex(0);
+            float rowHeight = rowRT.rect.height;
+            rowRT.anchoredPosition = new Vector2(rowRT.anchoredPosition.x, lowestBottom - 6f - rowHeight * rowRT.pivot.y);
             RectTransform contentRT = content.GetComponent<RectTransform>();
-            contentRT.sizeDelta += new Vector2(0f, lbRowH);
+            contentRT.sizeDelta += new Vector2(0f, rowHeight + 12f);
         }
 
         public override void OnEnable()

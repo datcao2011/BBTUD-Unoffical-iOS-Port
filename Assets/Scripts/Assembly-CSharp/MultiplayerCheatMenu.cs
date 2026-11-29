@@ -2,12 +2,13 @@ using UnityEngine;
 using UnityEngine.UI;
 using Photon.Pun;
 using Multiplayer;
-using SchoolSaves;
+using System.Collections;
 
 // Host-only cheat menu for multiplayer. Only the room creator (master client) can open it,
 // and every cheat is broadcast so it applies to all players in the room.
 public class MultiplayerCheatMenu : MonoBehaviour
 {
+    private GameObject canvasGO;
     private GameObject openButton;
     private GameObject panel;
     private bool built;
@@ -16,8 +17,18 @@ public class MultiplayerCheatMenu : MonoBehaviour
     {
         if (MultiplayerManager.instance == null || MultiplayerManager.instance.client == null) return;
         bool isMaster = PhotonNetwork.IsMasterClient && MultiplayerManager.instance.client.Started;
-        if (openButton != null && openButton.activeSelf != isMaster) openButton.SetActive(isMaster);
+        if (openButton != null) openButton.SetActive(isMaster);
         if (!isMaster && panel != null && panel.activeSelf) panel.SetActive(false);
+        // Keyboard shortcut like normal mode (CheatMenu key) opens the broadcast cheat panel.
+        if (isMaster && Input.GetButtonDown("CheatMenu"))
+        {
+            Toggle();
+        }
+    }
+
+    private void Start()
+    {
+        Build();
     }
 
     private void Build()
@@ -25,7 +36,7 @@ public class MultiplayerCheatMenu : MonoBehaviour
         if (built) return;
         built = true;
 
-        GameObject canvasGO = new GameObject("CheatCanvas");
+        canvasGO = new GameObject("CheatCanvas");
         canvasGO.transform.SetParent(transform, false);
         Canvas canvas = canvasGO.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -35,13 +46,35 @@ public class MultiplayerCheatMenu : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920, 1080);
         canvasGO.AddComponent<GraphicRaycaster>();
 
-        openButton = MakeButton(canvasGO.transform, "CHEAT", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(220f, 70f), new Color(0.2f, 0.2f, 0.2f, 0.9f));
-        RectTransform ort = openButton.GetComponent<RectTransform>();
-        ort.anchorMin = new Vector2(0f, 1f);
-        ort.anchorMax = new Vector2(0f, 1f);
-        ort.pivot = new Vector2(0f, 1f);
-        ort.anchoredPosition = new Vector2(20f, -20f);
-        openButton.GetComponent<Button>().onClick.AddListener(Toggle);
+        // Corner button (top-left) like a normal UI button.
+        openButton = new GameObject("CheatOpenButton", typeof(RectTransform));
+        openButton.transform.SetParent(canvasGO.transform, false);
+        Image obImg = openButton.AddComponent<Image>();
+        obImg.color = new Color(0.15f, 0.15f, 0.15f, 0.9f);
+        Button obBtn = openButton.AddComponent<Button>();
+        obBtn.onClick.AddListener(Toggle);
+        RectTransform obrt = openButton.GetComponent<RectTransform>();
+        obrt.anchorMin = new Vector2(0f, 1f);
+        obrt.anchorMax = new Vector2(0f, 1f);
+        obrt.pivot = new Vector2(0f, 1f);
+        obrt.anchoredPosition = new Vector2(20f, -20f);
+        obrt.sizeDelta = new Vector2(160f, 60f);
+
+        GameObject obTxtGO = new GameObject("Text", typeof(RectTransform));
+        obTxtGO.transform.SetParent(openButton.transform, false);
+        Text obTxt = obTxtGO.AddComponent<Text>();
+        obTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        obTxt.fontSize = 26;
+        obTxt.alignment = TextAnchor.MiddleCenter;
+        obTxt.color = Color.white;
+        obTxt.text = "CHEAT";
+        RectTransform obrtt = obTxtGO.GetComponent<RectTransform>();
+        obrtt.anchorMin = Vector2.zero;
+        obrtt.anchorMax = Vector2.one;
+        obrtt.offsetMin = Vector2.zero;
+        obrtt.offsetMax = Vector2.zero;
+
+        openButton.SetActive(false);
 
         panel = new GameObject("CheatPanel", typeof(RectTransform));
         panel.transform.SetParent(canvasGO.transform, false);
@@ -49,65 +82,60 @@ public class MultiplayerCheatMenu : MonoBehaviour
         prt.anchorMin = new Vector2(0f, 1f);
         prt.anchorMax = new Vector2(0f, 1f);
         prt.pivot = new Vector2(0f, 1f);
-        prt.anchoredPosition = new Vector2(20f, -100f);
-        prt.sizeDelta = new Vector2(420f, 560f);
+        prt.anchoredPosition = new Vector2(20f, -90f);
+        prt.sizeDelta = new Vector2(400f, 520f);
         Image bg = panel.AddComponent<Image>();
         bg.color = new Color(0f, 0f, 0f, 0.85f);
 
-        float y = -20f;
-        y = AddRow(panel.transform, "Notebooks: 0", () => Send("notebooks:0"), ref y);
-        y = AddRow(panel.transform, "Notebooks: 2", () => Send("notebooks:2"), ref y);
-        y = AddRow(panel.transform, "Notebooks: 7", () => Send("notebooks:7"), ref y);
-        y = AddRow(panel.transform, "Notebooks: Max", () => Send("notebooks:" + MultiplayerManager.instance.gc.maxNotebooks), ref y);
-        y = AddRow(panel.transform, "+50 Anger", () => Send("anger:50"), ref y);
-        y = AddRow(panel.transform, "-50 Anger", () => Send("anger:-50"), ref y);
-        y = AddRow(panel.transform, "BSODA (everyone)", () => DropBSODA(), ref y);
-        y = AddRow(panel.transform, "End Game (Jumpscare)", () => Send("captured.end"), ref y);
-        y = AddRow(panel.transform, "End Game (Main Menu)", () => Send("end"), ref y);
+        VerticalLayoutGroup vlg = panel.AddComponent<VerticalLayoutGroup>();
+        vlg.padding = new RectOffset(12, 12, 12, 12);
+        vlg.spacing = 8f;
+        vlg.childAlignment = TextAnchor.UpperCenter;
+        vlg.childControlWidth = true;
+        vlg.childControlHeight = false;
+        vlg.childForceExpandWidth = true;
+        vlg.childForceExpandHeight = false;
+
+        ContentSizeFitter csf = panel.AddComponent<ContentSizeFitter>();
+        csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        AddButton("Notebooks: 0", () => Send("notebooks:0"));
+        AddButton("Notebooks: 2", () => Send("notebooks:2"));
+        AddButton("Notebooks: 7", () => Send("notebooks:7"));
+        AddButton("Notebooks: Max", () => Send("notebooks:" + MultiplayerManager.instance.gc.maxNotebooks));
+        AddButton("+50 Anger", () => Send("anger:50"));
+        AddButton("-50 Anger", () => Send("anger:-50"));
+        AddButton("BSODA (everyone)", DropBSODA);
+        AddButton("End Game (Jumpscare)", () => Send("captured.end"));
+        AddButton("End Game (Main Menu)", () => Send("end"));
 
         panel.SetActive(false);
     }
 
-    private float AddRow(Transform parent, string label, UnityEngine.Events.UnityAction action, ref float y)
+    private void AddButton(string label, UnityEngine.Events.UnityAction action)
     {
-        GameObject row = new GameObject(label + "Row", typeof(RectTransform));
-        row.transform.SetParent(parent, false);
-        RectTransform rt = row.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0f, 1f);
-        rt.anchorMax = new Vector2(0f, 1f);
-        rt.pivot = new Vector2(0f, 1f);
-        rt.anchoredPosition = new Vector2(20f, y);
-        rt.sizeDelta = new Vector2(380f, 52f);
-        Image img = row.AddComponent<Image>();
-        img.color = new Color(0.15f, 0.15f, 0.15f, 1f);
-        Button b = row.AddComponent<Button>();
-        b.onClick.AddListener(action);
-        Text t = row.AddComponent<Text>();
-        t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        t.fontSize = 26;
-        t.alignment = TextAnchor.MiddleCenter;
-        t.color = Color.white;
-        t.text = label;
-        y -= 58f;
-        return y;
-    }
-
-    private GameObject MakeButton(Transform parent, string label, Vector2 a, Vector2 b, Vector2 c, Vector2 size, Color color)
-    {
-        GameObject go = new GameObject(label + "Button", typeof(RectTransform));
-        go.transform.SetParent(parent, false);
+        GameObject go = new GameObject(label + "Btn", typeof(RectTransform));
+        go.transform.SetParent(panel.transform, false);
         Image img = go.AddComponent<Image>();
-        img.color = color;
-        Button btn = go.AddComponent<Button>();
+        img.color = new Color(0.2f, 0.2f, 0.2f, 1f);
+        Button b = go.AddComponent<Button>();
+        b.onClick.AddListener(action);
         RectTransform rt = go.GetComponent<RectTransform>();
-        rt.sizeDelta = size;
-        Text t = go.AddComponent<Text>();
+        rt.sizeDelta = new Vector2(0f, 48f);
+
+        GameObject txtGO = new GameObject("Text", typeof(RectTransform));
+        txtGO.transform.SetParent(go.transform, false);
+        Text t = txtGO.AddComponent<Text>();
         t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        t.fontSize = 28;
+        t.fontSize = 24;
         t.alignment = TextAnchor.MiddleCenter;
         t.color = Color.white;
         t.text = label;
-        return go;
+        RectTransform trt = txtGO.GetComponent<RectTransform>();
+        trt.anchorMin = Vector2.zero;
+        trt.anchorMax = Vector2.one;
+        trt.offsetMin = Vector2.zero;
+        trt.offsetMax = Vector2.zero;
     }
 
     private void Toggle()
@@ -119,7 +147,7 @@ public class MultiplayerCheatMenu : MonoBehaviour
     private void Send(string action)
     {
         if (MultiplayerManager.instance == null || MultiplayerManager.instance.client == null) return;
-        MultiplayerManager.instance.client.PUN_Init("PUN_Action", RpcTarget.AllViaServer, action, PhotonNetwork.LocalPlayer.UserId, PhotonNetwork.NickName);
+        MultiplayerManager.instance.client.PUN_Init("PUN_Action", RpcTarget.AllViaServer, action, PhotonNetwork.LocalPlayer.UserId, PhotonNetwork.LocalPlayer.NickName);
     }
 
     private void DropBSODA()
@@ -128,11 +156,5 @@ public class MultiplayerCheatMenu : MonoBehaviour
         Vector3 pos = MultiplayerManager.instance.gc.playerTransform.position + MultiplayerManager.instance.gc.playerTransform.forward * 2f;
         Vector3 rot = MultiplayerManager.instance.gc.playerTransform.eulerAngles;
         ClientSend.BSODA(pos.ToFloat(), rot.ToFloat());
-    }
-
-    private void Start()
-    {
-        Build();
-        openButton.SetActive(false);
     }
 }

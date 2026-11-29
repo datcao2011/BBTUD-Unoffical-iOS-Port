@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -32,12 +33,19 @@ public class MultiplayerRetryVote : MonoBehaviour
         UpdateStatus();
     }
 
-    public void ResetVote()
+    private void OnEnable()
     {
-        active = false;
-        decided = false;
-        votes.Clear();
-        if (panel != null) panel.SetActive(false);
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        ResetVote();
     }
 
     private void BuildUI()
@@ -160,7 +168,7 @@ public class MultiplayerRetryVote : MonoBehaviour
         int retry = 0, exit = 0;
         foreach (bool v in votes.Values) { if (v) retry++; else exit++; }
         int total = PhotonNetwork.PlayerList != null ? PhotonNetwork.PlayerList.Length : 0;
-        status.text = "Retry: " + retry + "    Exit: " + exit + "    (" + votes.Count + "/" + total + " voted)";
+        status.text = "Retry: " + retry + "    Exit: " + exit + "    (" + votes.Count + "/" + total + " voted)   " + Mathf.CeilToInt(timeout) + "s";
     }
 
     private void Update()
@@ -186,8 +194,11 @@ public class MultiplayerRetryVote : MonoBehaviour
 
     private void RetryGame()
     {
+        PhotonNetwork.AutomaticallySyncScene = true;
         Client.NoCapturedPlayersLeft = false;
         if (MultiplayerManager.instance != null) MultiplayerManager.instance.PrepareRetry();
+        if (MultiplayerManager.instance != null && MultiplayerManager.instance.client != null)
+            MultiplayerManager.instance.client.PUN_Init("PUN_Action", RpcTarget.AllViaServer, "retrygame", PhotonNetwork.LocalPlayer.UserId, PhotonNetwork.LocalPlayer.NickName);
         PhotonNetwork.LoadLevel(MultiplayerManager.instance.CurrentSettings.Scene);
     }
 

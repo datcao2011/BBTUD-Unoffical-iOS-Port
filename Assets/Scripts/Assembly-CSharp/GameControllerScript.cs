@@ -993,7 +993,8 @@ public class GameControllerScript : MonoBehaviour
                 }
             }
         }
-        if (inputPlayer.GetButtonDown("CheatMenu") & !gamePaused & !MultiplayerManager.isActive)
+        bool allowCheat = !MultiplayerManager.isActive || (MultiplayerManager.instance != null && Photon.Pun.PhotonNetwork.IsMasterClient);
+        if (inputPlayer.GetButtonDown("CheatMenu") & !gamePaused & !cheatConsoleActive & allowCheat)
         {
             if (!cheatConsoleActive)
             {

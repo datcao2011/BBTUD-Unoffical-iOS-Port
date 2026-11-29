@@ -340,6 +340,12 @@ namespace Multiplayer
                     }
                     break;
             }
+            if (action == "retrygame")
+            {
+                if (MultiplayerManager.instance != null && MultiplayerManager.instance.retryVote != null)
+                    MultiplayerManager.instance.retryVote.ResetVote();
+                return;
+            }
             if (action.StartsWith("notebooks:"))
             {
                 int n = 0;

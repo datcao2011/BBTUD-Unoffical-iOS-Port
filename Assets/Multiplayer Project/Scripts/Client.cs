@@ -21,7 +21,7 @@ namespace Multiplayer
 
         private void Awake()
         {
-            _ReadyTimer = 10f;
+            _ReadyTimer = 3f;
 
             PhotonNetwork.KeepAliveInBackground = 300;
             PhotonNetwork.DisconnectAfterKeepAlive = false;
@@ -612,7 +612,7 @@ namespace Multiplayer
                 {
                     if (!Started)
                     {
-                        _ReadyTimer = 10f;
+                        _ReadyTimer = 3f;
                         _OtherPlayerReady = false;
                         if (PhotonNetwork.IsMasterClient && !PhotonNetwork.CurrentRoom.IsVisible)
                         {
@@ -1070,7 +1070,7 @@ namespace Multiplayer
         {
             Debug.unityLogger.Log("[Multiplayer]", "Left room...");
             GoingToReady = false;
-            _ReadyTimer = 10f;
+            _ReadyTimer = 3f;
             if (Started)
             {
                 Started = false;
