@@ -189,6 +189,10 @@ public class CheatScript : MonoBehaviour
     public void Cd()
     {
         cheated = true;
+        if (MultiplayerManager.isActive)
+        {
+            MultiplayerManager.instance.client.SendCheat("cd");
+        }
     }
 
     public void ChooseEvent(int index)
@@ -218,6 +222,10 @@ public class CheatScript : MonoBehaviour
                 currentTextEdit.text = "Enable " + game1Object.name;
             else
                 currentTextEdit.text = "Disable " + game1Object.name;
+        }
+        if (MultiplayerManager.isActive)
+        {
+            MultiplayerManager.instance.client.SendCheat("characterstate:" + index + ":" + (active ? 1 : 0));
         }
     }
     public void SceneLoad(int index)
@@ -336,9 +344,27 @@ public class CheatScript : MonoBehaviour
 
     string scene;
 
+    public IEnumerator DeleteAllClones()
+    {
+        cheated = true;
+        console.log("Deleting all clones...");
+        while (clonedObjects > 0)
+        {
+            DeleteAClone();
+            yield return null;
+        }
+        clonedObjects = 0;
+        console.log("Done!");
+        yield break;
+    }
+
     public void ButtonDeleteClones()
     {
         StartCoroutine(DeleteAllClones());
+        if (MultiplayerManager.isActive)
+        {
+            MultiplayerManager.instance.client.SendCheat("deleteallclones");
+        }
     }
 
     public void NavigateUpOrDown(bool up)
@@ -393,9 +419,14 @@ public class CheatScript : MonoBehaviour
         if (action == "navigateup") { NavigateUpOrDown(true); return; }
         if (action == "navigatedown") { NavigateUpOrDown(false); return; }
         if (action.StartsWith("clonecharacter:")) { CloneCharacter(int.Parse(action.Split(':')[1])); return; }
-        if (action.StartsWith("characterstate:")) { SetCharacterState(int.Parse(action.Split(':')[1])); return; }
+        if (action.StartsWith("characterstate:"))
+        {
+            var parts = action.Split(':');
+            SetCharacterState(int.Parse(parts[1]), parts[2] == "1"); return;
+        }
         if (action == "startevent") { StartEvent(); return; }
         if (action == "endevent") { EndEvent(); return; }
         if (action.StartsWith("chooseevent:")) { ChooseEvent(int.Parse(action.Split(':')[1])); return; }
+        if (action == "deleteallclones") { StartCoroutine(DeleteAllClones()); return; }
     }
 }
