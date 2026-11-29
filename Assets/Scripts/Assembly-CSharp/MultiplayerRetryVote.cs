@@ -213,6 +213,8 @@ public class MultiplayerRetryVote : MonoBehaviour
     private void RetryGame()
     {
         Client.NoCapturedPlayersLeft = false;
+        if (MultiplayerManager.instance != null && MultiplayerManager.instance.client != null)
+            MultiplayerManager.instance.client.Started = false;
         if (MultiplayerManager.instance != null) MultiplayerManager.instance.PrepareRetry();
         if (MultiplayerManager.instance != null && MultiplayerManager.instance.client != null)
             MultiplayerManager.instance.client.SendRetryGame(MultiplayerManager.instance.CurrentSettings.Scene);

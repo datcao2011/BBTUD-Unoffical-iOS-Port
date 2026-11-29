@@ -1571,6 +1571,13 @@ namespace Multiplayer
         void RetryGameRPC(string scene)
         {
             PhotonNetwork.AutomaticallySyncScene = true;
+            if (MultiplayerManager.instance != null)
+            {
+                if (MultiplayerManager.instance.client != null)
+                    MultiplayerManager.instance.client.Started = false;
+                MultiplayerManager.instance.PrepareRetry();
+            }
+            Client.NoCapturedPlayersLeft = false;
             PhotonNetwork.LoadLevel(scene);
         }
 

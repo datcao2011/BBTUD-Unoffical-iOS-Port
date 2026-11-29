@@ -15,6 +15,7 @@ public class MultiplayerManager : MonoBehaviour
     public bool isAIBaldi;
     public static MultiplayerManager instance;
     public bool PauseMovement;
+    public bool isRetrying;
     public AudioClip[] sounds;
     private static AudioClip[] soundStatic;
     public GameControllerScript gc;
@@ -204,6 +205,34 @@ public class MultiplayerManager : MonoBehaviour
         {
             gc.cheatingConsole.SelectTMPText(gc.enableTexts[5]);
             gc.cheatingConsole.SetCharacterState(5, false);
+        }
+        if (isRetrying)
+        {
+            isRetrying = false;
+            if (client != null)
+            {
+                client.Started = true;
+                Client.NoCapturedPlayersLeft = false;
+                client.CapturedPeople.Clear();
+                if (PhotonNetwork.PlayerList != null)
+                {
+                    foreach (Player p in PhotonNetwork.PlayerList)
+                    {
+                        if (!client.CapturedPeople.ContainsKey(p.ActorNumber))
+                            client.CapturedPeople[p.ActorNumber] = false;
+                    }
+                }
+                if (PhotonNetwork.IsMasterClient)
+                {
+                    try
+                    {
+                        PhotonNetwork.CurrentRoom.IsOpen = (PhotonNetwork.PlayerList.Length <= 2 && CurrentSettings.PickedBaldi != -1) ? false : (CurrentSettings.JoinInProgress > 0);
+                    }
+                    catch (System.Exception) { }
+                }
+            }
+            Time.timeScale = Settings.GetFloat("TimeSpeed", 1f);
+            PauseMovement = false;
         }
     }
 
@@ -541,7 +570,10 @@ public class MultiplayerManager : MonoBehaviour
     public void PrepareRetry()
     {
         Client.NoCapturedPlayersLeft = false;
+        isRetrying = true;
         platform = null;
+        PauseMovement = false;
+        Time.timeScale = Settings.GetFloat("TimeSpeed", 1f);
         if (retryVote != null) retryVote.ResetVote();
     }
 
