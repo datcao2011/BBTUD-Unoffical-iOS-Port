@@ -72,10 +72,6 @@ public class CheatScript : MonoBehaviour
         cheated = true;
         GameControllerScript gc = FindObjectOfType<GameControllerScript>();
         gc.GetItem(slot, itemId);
-        if (MultiplayerManager.isActive)
-        {
-            MultiplayerManager.instance.client.SendCheat("item:" + itemId);
-        }
     }
 
     public void AllowFutureClonesIntreaction(bool value)
