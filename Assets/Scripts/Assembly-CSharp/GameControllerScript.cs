@@ -2718,9 +2718,19 @@ public class GameControllerScript : MonoBehaviour
 
     private void OnApplicationPause(bool pause)
     {
-        if (!learningActive & !cheatConsoleActive & !gamePaused)
+        if (pause)
         {
-            this.PauseGame();
+            if (!learningActive & !cheatConsoleActive & !gamePaused)
+            {
+                this.PauseGame();
+            }
+        }
+        else
+        {
+            if (gamePaused)
+            {
+                this.UnpauseGame();
+            }
         }
     }
 

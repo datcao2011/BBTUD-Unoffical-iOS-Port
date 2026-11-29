@@ -23,10 +23,9 @@ namespace Multiplayer
         {
             _ReadyTimer = 10f;
 
-#if UNITY_ANDROID
-            PhotonNetwork.KeepAliveInBackground = 10;
-            PhotonNetwork.DisconnectAfterKeepAlive = true;
-#endif
+            PhotonNetwork.KeepAliveInBackground = 300;
+            PhotonNetwork.DisconnectAfterKeepAlive = false;
+            Application.runInBackground = true;
             PhotonNetwork.NetworkingClient.EventReceived += OnEvent;
             PhotonNetwork.AddCallbackTarget(this);
 
@@ -66,14 +65,11 @@ namespace Multiplayer
             if (pauseStatus)
             {
                 TabbedOutTimes++;
-                if (TabbedOutTimes == 2) InputManager.DisplayException(new Exception("You're tabbing out frequently. You will be disconnected if you tab out again!"), 5f);
-                if (TabbedOutTimes < 3) return;
+                if (TabbedOutTimes == 1) InputManager.DisplayException(new Exception("You tabbed out of the game. If you stay out too long, the connection may be lost."), 5f);
             }
-            if (TabbedOutTimes >= 3)
+            else
             {
                 TabbedOutTimes = 0;
-                customerrormessage = "You tabbed out the game too many times, so we disconnected you.";
-                PhotonNetwork.Disconnect();
             }
         }
 
