@@ -1562,6 +1562,18 @@ namespace Multiplayer
             if (cs != null) cs.ApplyCheatFromNetwork(action);
         }
 
+        public void SendRetryGame(string scene)
+        {
+            photonView.RPC("RetryGameRPC", RpcTarget.AllViaServer, scene);
+        }
+
+        [PunRPC]
+        void RetryGameRPC(string scene)
+        {
+            PhotonNetwork.AutomaticallySyncScene = true;
+            PhotonNetwork.LoadLevel(scene);
+        }
+
         public void Escape()
         {
             //Debug.Log("[Multiplayer] GAME OVER! PLAYER GOT CAPTURED.");
