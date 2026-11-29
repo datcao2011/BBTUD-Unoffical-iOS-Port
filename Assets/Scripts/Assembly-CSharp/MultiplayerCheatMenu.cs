@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using Photon.Pun;
 using Multiplayer;
+using SchoolSaves;
 using System.Collections;
 
 // Host-only cheat menu for multiplayer. Only the room creator (master client) can open it,

@@ -33,7 +33,13 @@ public class MultiplayerRetryVote : MonoBehaviour
         UpdateStatus();
     }
 
-    private void OnEnable()
+    public void ResetVote()
+    {
+        active = false;
+        decided = false;
+        votes.Clear();
+        if (panel != null) panel.SetActive(false);
+    }
     {
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
