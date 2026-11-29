@@ -340,20 +340,6 @@ public class CheatScript : MonoBehaviour
 
     string scene;
 
-    public IEnumerator DeleteAllClones()
-    {
-        cheated = true;
-        console.log("Deleting all clones...");
-        while (clonedObjects > 0)
-        {
-            DeleteAClone();
-            yield return null;
-        }
-        clonedObjects = 0;
-        console.log("Done!");
-        yield break;
-    }
-
     public void ButtonDeleteClones()
     {
         StartCoroutine(DeleteAllClones());
