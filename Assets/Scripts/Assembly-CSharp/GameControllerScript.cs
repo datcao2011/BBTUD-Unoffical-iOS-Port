@@ -1380,9 +1380,14 @@ public class GameControllerScript : MonoBehaviour
             }
             return;
         }
-        if (MultiplayerManager.isActive) return;
+        if (MultiplayerManager.isActive && (MultiplayerManager.instance == null || !Photon.Pun.PhotonNetwork.IsMasterClient))
+        {
+            return;
+        }
         UnlockMouse();
-        if (!MultiplayerManager.isActive) Time.timeScale = 0f;
+        Time.timeScale = 0f;
+        if (MultiplayerManager.isActive && MultiplayerManager.instance != null)
+            MultiplayerManager.instance.PauseMovement = true;
         cheatConsole.SetActive(true);
         cheatConsoleActive = true;
         cheatingConsole.OnCheatEnable();
@@ -1401,7 +1406,9 @@ public class GameControllerScript : MonoBehaviour
         cheatConsoleActive = false;
         if (!learningActive)
         {
-            if (!MultiplayerManager.isActive) Time.timeScale = Settings.GetFloat("TimeSpeed");
+            Time.timeScale = Settings.GetFloat("TimeSpeed", 1f);
+            if (MultiplayerManager.isActive && MultiplayerManager.instance != null)
+                MultiplayerManager.instance.PauseMovement = false;
         }
         // }
     }

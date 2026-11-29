@@ -43,7 +43,7 @@ public class CheatScript : MonoBehaviour
     private Vector3 UpPosition;
     private Vector3 DownPosition;
 
-    public static bool cheated;
+    public static bool applyingNetworkCheat;
     public int slot;
 
     public Toggle FOV;
@@ -156,7 +156,7 @@ public class CheatScript : MonoBehaviour
             else
                 currentTextEdit.text = "Disable " + game1Object.name;
         }
-        if (MultiplayerManager.isActive)
+        if (MultiplayerManager.isActive && !applyingNetworkCheat)
         {
             MultiplayerManager.instance.client.SendCheat("characterstate:" + index);
         }
@@ -166,7 +166,7 @@ public class CheatScript : MonoBehaviour
     {
         cheated = true;
         schoolEventSystem.eventTimer = 0f;
-        if (MultiplayerManager.isActive)
+        if (MultiplayerManager.isActive && !applyingNetworkCheat)
         {
             MultiplayerManager.instance.client.SendCheat("startevent");
         }
@@ -176,7 +176,7 @@ public class CheatScript : MonoBehaviour
     {
         cheated = true;
         schoolEventSystem.StopEventNOW();
-        if (MultiplayerManager.isActive)
+        if (MultiplayerManager.isActive && !applyingNetworkCheat)
         {
             MultiplayerManager.instance.client.SendCheat("endevent");
         }
@@ -185,7 +185,7 @@ public class CheatScript : MonoBehaviour
     public void Cd()
     {
         cheated = true;
-        if (MultiplayerManager.isActive)
+        if (MultiplayerManager.isActive && !applyingNetworkCheat)
         {
             MultiplayerManager.instance.client.SendCheat("cd");
         }
@@ -195,7 +195,7 @@ public class CheatScript : MonoBehaviour
     {
         cheated = true;
         FindObjectOfType<RandomEvent>().ChooseEvent(index);
-        if (MultiplayerManager.isActive)
+        if (MultiplayerManager.isActive && !applyingNetworkCheat)
         {
             MultiplayerManager.instance.client.SendCheat("chooseevent:" + index);
         }
@@ -219,7 +219,7 @@ public class CheatScript : MonoBehaviour
             else
                 currentTextEdit.text = "Disable " + game1Object.name;
         }
-        if (MultiplayerManager.isActive)
+        if (MultiplayerManager.isActive && !applyingNetworkCheat)
         {
             MultiplayerManager.instance.client.SendCheat("characterstate:" + index + ":" + (active ? 1 : 0));
         }
@@ -237,7 +237,7 @@ public class CheatScript : MonoBehaviour
     {
         cheated = true;
         playerCollider.GetComponent<PlayerScript>().useStamina = !value;
-        if (MultiplayerManager.isActive)
+        if (MultiplayerManager.isActive && !applyingNetworkCheat)
         {
             MultiplayerManager.instance.client.SendCheat("unlimitedstamina:" + value);
         }
@@ -246,7 +246,7 @@ public class CheatScript : MonoBehaviour
     {
         cheated = true;
         FindObjectOfType<GameControllerScript>().infiniteItems = value;
-        if (MultiplayerManager.isActive)
+        if (MultiplayerManager.isActive && !applyingNetworkCheat)
         {
             MultiplayerManager.instance.client.SendCheat("unlimiteditems:" + value);
         }
@@ -264,7 +264,7 @@ public class CheatScript : MonoBehaviour
         {
             Camera.main.fieldOfView = speed + 50f;
         }
-        if (MultiplayerManager.isActive)
+        if (MultiplayerManager.isActive && !applyingNetworkCheat)
         {
             MultiplayerManager.instance.client.SendCheat("speed:" + speed);
         }
@@ -293,7 +293,7 @@ public class CheatScript : MonoBehaviour
         clonedObject.SetActive(true);
         ObjectCloned[clonedObjects] = clonedObject;
         clonedObjects++;
-        if (MultiplayerManager.isActive)
+        if (MultiplayerManager.isActive && !applyingNetworkCheat)
         {
             MultiplayerManager.instance.client.SendCheat("clonecharacter:" + index);
         }
@@ -343,7 +343,7 @@ public class CheatScript : MonoBehaviour
     public void ButtonDeleteClones()
     {
         StartCoroutine(DeleteAllClones());
-        if (MultiplayerManager.isActive)
+        if (MultiplayerManager.isActive && !applyingNetworkCheat)
         {
             MultiplayerManager.instance.client.SendCheat("deleteallclones");
         }
@@ -364,7 +364,7 @@ public class CheatScript : MonoBehaviour
             else
                 playerCollider.transform.position = new Vector3(DownPosition.x, 4f, DownPosition.z);
         }
-        if (MultiplayerManager.isActive)
+        if (MultiplayerManager.isActive && !applyingNetworkCheat)
         {
             MultiplayerManager.instance.client.SendCheat(up ? "navigateup" : "navigatedown");
         }
@@ -394,21 +394,30 @@ public class CheatScript : MonoBehaviour
 
     public void ApplyCheatFromNetwork(string action)
     {
-        if (action.StartsWith("item:")) { SetItem(int.Parse(action.Split(':')[1])); return; }
-        if (action.StartsWith("unlimitedstamina:")) { SetUnlimitedStamina(bool.Parse(action.Split(':')[1])); return; }
-        if (action.StartsWith("unlimiteditems:")) { SetUnlimitedItems(bool.Parse(action.Split(':')[1])); return; }
-        if (action.StartsWith("speed:")) { SetSpeed(action.Split(':')[1]); return; }
-        if (action == "navigateup") { NavigateUpOrDown(true); return; }
-        if (action == "navigatedown") { NavigateUpOrDown(false); return; }
-        if (action.StartsWith("clonecharacter:")) { CloneCharacter(int.Parse(action.Split(':')[1])); return; }
-        if (action.StartsWith("characterstate:"))
+        applyingNetworkCheat = true;
+        try
         {
-            var parts = action.Split(':');
-            SetCharacterState(int.Parse(parts[1]), parts[2] == "1"); return;
+            if (action.StartsWith("item:")) { SetItem(int.Parse(action.Split(':')[1])); return; }
+            if (action.StartsWith("unlimitedstamina:")) { SetUnlimitedStamina(bool.Parse(action.Split(':')[1])); return; }
+            if (action.StartsWith("unlimiteditems:")) { SetUnlimitedItems(bool.Parse(action.Split(':')[1])); return; }
+            if (action.StartsWith("speed:")) { SetSpeed(action.Split(':')[1]); return; }
+            if (action == "navigateup") { NavigateUpOrDown(true); return; }
+            if (action == "navigatedown") { NavigateUpOrDown(false); return; }
+            if (action.StartsWith("clonecharacter:")) { CloneCharacter(int.Parse(action.Split(':')[1])); return; }
+            if (action.StartsWith("characterstate:"))
+            {
+                var parts = action.Split(':');
+                SetCharacterState(int.Parse(parts[1]), parts[2] == "1"); return;
+            }
+            if (action == "startevent") { StartEvent(); return; }
+            if (action == "endevent") { EndEvent(); return; }
+            if (action == "cd") { Cd(); return; }
+            if (action.StartsWith("chooseevent:")) { ChooseEvent(int.Parse(action.Split(':')[1])); return; }
+            if (action == "deleteallclones") { StartCoroutine(DeleteAllClones()); return; }
         }
-        if (action == "startevent") { StartEvent(); return; }
-        if (action == "endevent") { EndEvent(); return; }
-        if (action.StartsWith("chooseevent:")) { ChooseEvent(int.Parse(action.Split(':')[1])); return; }
-        if (action == "deleteallclones") { StartCoroutine(DeleteAllClones()); return; }
+        finally
+        {
+            applyingNetworkCheat = false;
+        }
     }
 }
