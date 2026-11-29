@@ -40,6 +40,8 @@ public class MultiplayerRetryVote : MonoBehaviour
         votes.Clear();
         if (panel != null) panel.SetActive(false);
     }
+
+    private void OnEnable()
     {
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
