@@ -43,6 +43,7 @@ public class CheatScript : MonoBehaviour
     private Vector3 UpPosition;
     private Vector3 DownPosition;
 
+    public static bool cheated;
     public static bool applyingNetworkCheat;
     public int slot;
 
