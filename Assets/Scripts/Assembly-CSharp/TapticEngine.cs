@@ -8,9 +8,9 @@ using System.Runtime.InteropServices;
 public static class TapticEngine
 {
 #if UNITY_IOS
-    [DllImport("__Internal")] private static extern void _TapticImpact(int style);
-    [DllImport("__Internal")] private static extern void _TapticSelection();
-    [DllImport("__Internal")] private static extern void _TapticNotification(int type);
+    [DllImport("__Internal")] private static extern void TapticImpact(int style);
+    [DllImport("__Internal")] private static extern void TapticSelection();
+    [DllImport("__Internal")] private static extern void TapticNotification(int type);
 #endif
 
     private static float _lastImpact = -1f;
@@ -29,7 +29,7 @@ public static class TapticEngine
     {
         _lastImpact = Time.unscaledTime;
 #if UNITY_IOS
-        _TapticImpact(style);
+        TapticImpact(style);
 #elif UNITY_ANDROID
         Handheld.Vibrate();
 #endif
@@ -38,7 +38,7 @@ public static class TapticEngine
     public static void Selection()
     {
 #if UNITY_IOS
-        _TapticSelection();
+        TapticSelection();
 #endif
     }
 
@@ -46,7 +46,7 @@ public static class TapticEngine
     public static void Notification(int type)
     {
 #if UNITY_IOS
-        _TapticNotification(type);
+        TapticNotification(type);
 #endif
     }
 }
