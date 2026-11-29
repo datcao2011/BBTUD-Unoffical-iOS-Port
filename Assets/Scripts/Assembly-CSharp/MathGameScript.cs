@@ -213,8 +213,8 @@ public class MathGameScript : MonoBehaviour
             {
                 num1 = (float)Mathf.RoundToInt(Random.Range(0f, 9f));
                 this.num2 = (float)Mathf.RoundToInt(Random.Range(0f, 9f));
-                sign = Mathf.RoundToInt(Random.Range(0f, 3f));
-                if (gc.mode == "event" && sign == 3)
+                sign = Mathf.RoundToInt(Random.Range(0f, 5f));
+                if (gc.mode == "event" && sign >= 3)
                 {
                     sign = 0;
                 }
@@ -252,6 +252,30 @@ public class MathGameScript : MonoBehaviour
                     solution = num1 / this.num2;
                     questionText.text = "SOLVE MATH Q" + problem + ": \n \n" + num1 + "÷" + this.num2 + "=";
                     QueueAudio(bal_divided);
+                }
+                else if (sign == 4)
+                {
+                    // Negative-result subtraction: force num2 > num1 so the answer is below zero.
+                    if (this.num2 <= num1)
+                    {
+                        this.num2 = Mathf.Min(9f, num1 + Mathf.Round(Random.Range(1f, 4f)));
+                    }
+                    if (this.num2 <= num1)
+                    {
+                        num1 = 0f;
+                        this.num2 = 5f;
+                    }
+                    solution = num1 - this.num2;
+                    questionText.text = "SOLVE MATH Q" + problem + ": \n \n" + num1 + "-" + this.num2 + "=";
+                    QueueAudio(bal_minus);
+                }
+                else if (sign == 5)
+                {
+                    // Exponent: only squares (num1^2).
+                    this.num2 = num1;
+                    solution = num1 * num1;
+                    questionText.text = "SOLVE MATH Q" + problem + ": \n \n" + num1 + "^2=";
+                    QueueAudio(bal_times);
                 }
                 QueueAudio(bal_numbers[Mathf.RoundToInt(this.num2)]);
                 QueueAudio(bal_equals);
